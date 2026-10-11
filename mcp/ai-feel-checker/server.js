@@ -221,6 +221,58 @@ function checkSentenceLengths({ text }) {
   return lines.join('\n');
 }
 
+function splitClauses(text) {
+  return text
+    .split(/[，；：,;:。！？…]+/)
+    .map((s) => s.trim())
+    .filter((s) => charLength(s) > 0);
+}
+
+function checkClauseLengths({ text }) {
+  if (typeof text !== 'string' || !text.trim()) {
+    throw new Error('需要 text 参数（非空字符串）');
+  }
+  const clauses = splitClauses(text);
+  if (clauses.length === 0) return '没有识别到分句（检查是否缺少标点）。';
+
+  const lens = clauses.map(charLength);
+  const n = lens.length;
+  const mean = lens.reduce((a, b) => a + b, 0) / n;
+  const variance = lens.reduce((a, b) => a + (b - mean) ** 2, 0) / n;
+  const stdev = Math.sqrt(variance);
+  const sorted = [...lens].sort((a, b) => a - b);
+  const median = sorted[Math.floor(n / 2)];
+
+  const buckets = [
+    ['1–4 字', 1, 4], ['5–8 字', 5, 8], ['9–14 字', 9, 14],
+    ['15–22 字', 15, 22], ['23 字以上', 23, Infinity],
+  ];
+  const counts = buckets.map(([, lo, hi]) => lens.filter((l) => l >= lo && l <= hi).length);
+  const shortShare = counts[0] / n;
+
+  const lines = [];
+  lines.push('## 分句长度（逗号、分号切开的单位）');
+  lines.push('');
+  lines.push(`分句数 ${n}　平均 ${mean.toFixed(1)} 字　中位 ${median} 字　标准差 ${stdev.toFixed(1)}　最短 ${sorted[0]}　最长 ${sorted[n - 1]}`);
+  lines.push('');
+  lines.push('| 区间 | 分句数 | 占比 |');
+  lines.push('|---|---|---|');
+  buckets.forEach(([name], i) => lines.push(`| ${name} | ${counts[i]} | ${Math.round((counts[i] / n) * 100)}% |`));
+  lines.push('');
+  const MIN_N = 8;
+  if (n < MIN_N) {
+    lines.push(`判定：分句只有 ${n} 条，样本太少，不做结论。`);
+  } else if (mean < 6 || shortShare >= 0.5) {
+    lines.push(`判定：**碎句**。分句平均只有 ${mean.toFixed(1)} 字${shortShare >= 0.5 ? `，四字以下占 ${Math.round(shortShare * 100)}%` : ''}——句子被切成一截一截，回去把该连的连起来。`);
+  } else if (mean > 20) {
+    lines.push(`判定：长句偏多（平均 ${mean.toFixed(1)} 字），注意别一逗到底。`);
+  } else {
+    lines.push('判定：分句长度正常，没有被切碎。');
+  }
+  lines.push('（分句阈值是工作值，宜用带标签样本继续校准。）');
+  return lines.join('\n');
+}
+
 function scanWords({ text, list = 'both', words }) {
   if (typeof text !== 'string' || !text.trim()) {
     throw new Error('需要 text 参数（非空字符串）');
@@ -336,6 +388,16 @@ const TOOLS = [
     handler: checkSentenceLengths,
   },
   {
+    name: 'check_clause_lengths',
+    description: '统计分句长度（逗号、分号切开的单位）：平均、中位、标准差、区间分布，并判断是否碎句。这是"逗号÷句号"之外的补充——一篇可能这一项正常、却通篇碎句，只有分句长度测得出来。写完必查。',
+    inputSchema: {
+      type: 'object',
+      properties: { text: { type: 'string', description: '要检查的正文' } },
+      required: ['text'],
+    },
+    handler: checkClauseLengths,
+  },
+  {
     name: 'scan_words',
     description: '扫描中文 AI 高频词与缓冲词的密度，按段给出位置。词表：f（此外、赋能、闭环、氤氲……）、buffer（仿佛、似乎、某种、静静、缓缓……）。',
     inputSchema: {
@@ -382,7 +444,7 @@ function handle(msg) {
       ok(id, {
         protocolVersion: (params && params.protocolVersion) || '2024-11-05',
         capabilities: { tools: {} },
-        serverInfo: { name: 'ai-feel-checker', version: '0.1.0' },
+        serverInfo: { name: 'ai-feel-checker', version: '0.2.0' },
       });
       return;
     case 'notifications/initialized':
