@@ -37,11 +37,11 @@
 5. **最后过一遍机器能查的东西**：句长分布、标点比例、高频词。装了 `ai-feel-checker` MCP 就直接取数。
 6. **朗读定稿。**
 
-## 四、和去 AI 味 skill 怎么接
+## 四、和检测、去 AI 味 skill 怎么接
 
-改稿的最后一公里是"去 AI 味"，那部分规则不在这里，在：
+改稿的最后一公里是"判断像不像 AI、再去味"，那部分规则不在这里，在：
 
-- [deep-ai-feel-skill](../deep-ai-feel-skill/SKILL.md)：A–F 组通用 AI 痕迹。
-- [deepseek-humanizer-zh-longform](../deepseek-humanizer-zh-longform/SKILL.md)：DS1–DS13，DeepSeek 特有口癖。
+- [ai-detector-zh](../ai-detector-zh/SKILL.md)：判断像不像 AI——A–F 信号表 + 五维度评分。
+- [deepseek-humanizer-zh-longform](../deepseek-humanizer-zh-longform/SKILL.md)：DS1–DS15，DeepSeek 特有口癖。
 
 **顺序是：先按本文定位并修好结构、场景、对话、视角，再拿去味规则扫句子。** 反过来做会白费功夫——一段多余的戏，把句子磨得再像人写的，它还是多余。
