@@ -1,0 +1,4 @@
+interface:
+  display_name: "中文作者语言指纹"
+  short_description: "从满意样文提取个人写作习惯，按档案改稿、检查文风漂移并盲测"
+  default_prompt: "用 $author-voice-zh 分析我指定的满意样文，列出写作习惯、证据和例外，区分叙述者和角色口吻。"

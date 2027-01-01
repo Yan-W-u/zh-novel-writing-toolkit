@@ -1,29 +1,34 @@
 # zh-novel-writing-toolkit
 
-给中文长篇小说用的写作工具，包含三个 skill 和一个机械检查 MCP：
+给中文长篇小说用的写作工具，包含四个技能和一个本地检查服务。
 
+- `author-voice-zh`：从作者选定的样文里找写作习惯。能按档案试写、保护原有写法、比较章节和做留出盲测。
 - `novel-writing-coach-zh`：写作教练。立意、结构、人物、场景、对话、视角、句子和改稿定位都在里面。
 - `ai-detector-zh`：判断一段文字像不像 AI 写的，给出信号、证据和分数。
 - `deepseek-humanizer-zh-longform`：针对 DeepSeek 的中文口癖改稿，先删痕迹，再补质地。
 - `ai-feel-checker`：统计标点、句长、分句长度和高频词，也能把台词抽出来。
 
-三个 skill 都是纯 Markdown，没有依赖，放进支持 Agent Skills 的编辑器就能用；教练的 references 按模块读取。MCP 需要 Node ≥18。
+四个技能的写作流程都能单独用 Markdown 完成，无需安装依赖。MCP 需要 Node ≥18。
 
 ## 安装
 
+在 Codex 中可直接把整个 [author-voice-zh](skills/author-voice-zh) 文件夹复制到 `$CODEX_HOME/skills/`。未设置该变量时使用 `~/.codex/skills/`。保留里面的 references、assets 和 agents 目录。只装这个技能就能按样文试写、改稿和做盲测。
+
 | Skill | 管什么 | 什么时候用 |
 |---|---|---|
+| [`author-voice-zh`](skills/author-voice-zh/SKILL.md) | 提取有证据的个人表达习惯，区分叙述与角色口吻 | 学习满意样文、按档案改稿、检查文风变化 |
 | `novel-writing-coach-zh` | 写作教练：立意、结构、人物、场景、对话、视角、句子基本功、改稿定位 | 动笔前、落笔时、改稿定位问题 |
 | `ai-detector-zh` | AI 检测：A–F 信号表、G 缺席检查、五维评分与封顶 | 拿到稿子，先看像不像 AI |
 | `deepseek-humanizer-zh-longform` | DeepSeek 特化去 AI 味：DS1–DS18 删痕迹，G1–G5 补缺席 | 稿子由 DeepSeek 写成，或改完很干净但读着空 |
 
 ```bash
+npx skills add Yan-W-u/zh-novel-writing-toolkit --skill author-voice-zh -g
 npx skills add Yan-W-u/zh-novel-writing-toolkit --skill novel-writing-coach-zh -g
 npx skills add Yan-W-u/zh-novel-writing-toolkit --skill ai-detector-zh -g
 npx skills add Yan-W-u/zh-novel-writing-toolkit --skill deepseek-humanizer-zh-longform -g
 ```
 
-三个一起装：
+四个一起装
 
 ```bash
 npx skills add Yan-W-u/zh-novel-writing-toolkit --all -g
@@ -32,6 +37,22 @@ npx skills add Yan-W-u/zh-novel-writing-toolkit --all -g
 也可以手动安装，把对应目录放进工具的 skills 文件夹。
 
 写作时建议按这个顺序用：教练先把结构、场景、对话和句子写对，写完后拿检测器看像不像 AI，有 DeepSeek 味再拿去味规则过一遍。顺序反过来，只是给一段本来多余的戏磨字。
+
+## 作者语言指纹
+
+先选几段你满意的文字，注明哪些是同一作品的节选。想做盲测，先留一篇独立作品。只有一篇时可以留出一段，结果仅说明同一篇内的表现。
+
+技能先把叙述、台词和引文分开，再看作者选择了哪些细节、如何判断、说到哪里停。接着用反例限定适用场景，最后核对句法、节奏和口癖。改写时先固定原稿的事件和视角。两件事碰巧挨在一起，仍可以只写先后。人物听见声音就回头，原稿没写他在猜谁来了，就不替他猜。已有的推断和内心独白也要保留。
+
+> 用 $author-voice-zh 分析我选的甲、乙两篇。找出反复出现的写法和反例，区分作者叙述与角色台词。先给我看证据，不改正文。
+
+> 我只认可回忆段里“先肯定、再把判断限于过去”的习惯。把它记进本书的新版档案，用这条规则试改第三章。另存改稿。
+
+> 比较第 4–7 章与档案，列出哪里变了、可能的场景原因和建议。先不要改。
+
+新技能会从[十二个维度](skills/author-voice-zh/references/evidence.md)查证。反复写到同一地名不能说明作者偏爱某种表达。角色口头禅只管这个角色。即使某种写法反复出现，也要分开记录证据与作者确认。作者要求保存时，按[模板](skills/author-voice-zh/assets/voice-profile.md)在自己的作品目录另存，不把私人样文提交到工具仓库。
+
+动笔前只选适合本场的习惯。遮掉几个最显眼的口头禅再读，看观察顺序、说话方式和停顿是否还在。可用[合成样例](examples/author-voice.md)试读。做[留出盲测](skills/author-voice-zh/references/calibration.md)时，两边都看同样的匿名样文和情节单，分别投“更像”和“更愿意读”两票，另查有没有改动事实。
 
 ## 写作教练
 
@@ -107,7 +128,7 @@ DeepSeek 写中文长文，最明显的是短：句子短，分句也短，有�
 | DS5 | 廉价抒情，用"说不清"假装含蓄 | 心里涌上一阵说不清的滋味 |
 | DS6 | 万能缓冲词 | 仿佛、似乎、某种、一丝、静静、缓缓 |
 | DS7 | 规训腔，先立个错做法再宣布对的 | 他要做的不是逃，是留下。 |
-| DS8 | 大事记腔，背景交代写成编年简报 | 灰石镇的人打了几场，不想打了。 |
+| DS8 | 大事记腔，背景交代写成编年简报 | 镇上的人打了几场，不想打了。 |
 | DS9 | 对话同腔，所有角色一个冷调门 | 遮住说话人分不出谁在说 |
 | DS10 | 含糊收束，用一句情绪话跳过代价和原因 | 打了几场，不想打了。 |
 | DS11 | 语域漂移，叙述和台词用一个腔 | 遮住引号分不出谁在说 |
@@ -231,6 +252,8 @@ DS1 到 DS7 管句子层面。DS8、DS9、DS10 涉及背景、对话和收束：
 MIT 协议。
 
 ## 更新记录
+
+- 2027-01-01　新增 `author-voice-zh` 0.2.1，支持按样文提取个人习惯、改稿和匿名对照。仿写时核对因果与心理活动，保留原文的疑问和注意力转移。
 
 - 2026-12-17：README 按去味规则重写，删排比和多余破折号，改写说教腔；技术内容未变。
 - 2026-12-14：三个技能压缩至 47,515 字节（原 109,702 的 43%）；新增 DS16 英式后置碎片、DS17 空转短对话、DS18 设计式收尾，对应检测器 C10、D7、D8；A2 增加"默契总结"；写作教练和去味加入"别靠巧合和全回收""终检收尾与口吻"规则；修正标点阈值硬门槛与速查表缺项。版本：novel 0.1.14 / detector 0.4.1 / humanizer 1.3.0。
