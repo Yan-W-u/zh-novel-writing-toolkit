@@ -365,6 +365,7 @@ function extractDialogue({ text }) {
 
 // ---------- MCP 协议 ----------
 
+const voiceTools = require('./voice-tools');
 const TOOLS = [
   {
     name: 'check_punctuation',
@@ -421,6 +422,7 @@ const TOOLS = [
     },
     handler: extractDialogue,
   },
+  ...voiceTools,
 ];
 
 function send(msg) {
@@ -444,7 +446,7 @@ function handle(msg) {
       ok(id, {
         protocolVersion: (params && params.protocolVersion) || '2024-11-05',
         capabilities: { tools: {} },
-        serverInfo: { name: 'ai-feel-checker', version: '0.2.0' },
+        serverInfo: { name: 'ai-feel-checker', version: require('./package.json').version },
       });
       return;
     case 'notifications/initialized':
